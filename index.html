@@ -218,7 +218,7 @@
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             text-align: center;
         }
 
@@ -237,12 +237,60 @@
             margin-top: 4px;
         }
 
+        /* Pearson VUE Speed-Run Timer Bar */
+        .speed-timer-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            background: #1e293b;
+            color: #f8fafc;
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        .timer-metric-label {
+            font-size: 11px;
+            color: #94a3b8;
+            letter-spacing: 0.4px;
+        }
+
+        .timer-metric-value {
+            font-size: 16px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+
+        .timer-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .timer-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #fff;
+        }
+
+        .timer-btn-pause { background: #3b82f6; }
+        .timer-btn-sprint { background: #8b5cf6; }
+        .timer-btn-sprint.active-sprint { background: #ec4899; }
+        .timer-btn-reset { background: #475569; }
+
         /* Flashcard Component */
         .flashcard-wrapper {
             perspective: 1000px;
             width: 100%;
             max-width: 550px;
-            margin: 20px auto;
+            margin: 15px auto;
         }
 
         .flashcard {
@@ -322,7 +370,7 @@
             text-align: left;
             width: 100%;
             display: none;
-            white-space: pre-line; /* Essential for rendering multi-line math breaks properly */
+            white-space: pre-line;
         }
 
         .study-controls {
@@ -348,26 +396,23 @@
             border: 1px solid var(--border-color);
             display: none;
             align-self: center;
-        } /* <-- THIS CLOSING BRACKET WAS MISSING */
+        }
 
         /* =========================================
            📱 MOBILE RESPONSIVE DESIGN (CELLPHONES)
            ========================================= */
         @media screen and (max-width: 768px) {
-            /* 1. Add breathing room around the edges */
             body {
                 padding: 10px;
                 margin: 0;
             }
 
-            /* 2. Force side-by-side elements to stack vertically */
             .dashboard, .button-container, .deck-grid {
                 display: flex !important;
                 flex-direction: column !important;
                 width: 100% !important;
             }
 
-            /* 3. Resize the Flashcards to fit the screen width */
             .flashcard {
                 width: 100% !important;
                 max-width: 100% !important;
@@ -375,26 +420,28 @@
                 margin: 10px 0 !important;
             }
 
-            /* 4. Make buttons "Thumb-Friendly" (Excluding the delete X) */
-    button:not(.delete-deck-btn), .btn {
-        width: 100% !important;
-        margin-bottom: 10px !important;
-        padding: 15px !important;
-        font-size: 16px !important;
-        box-sizing: border-box;
-    }
+            button:not(.delete-deck-btn):not(.timer-btn), .btn {
+                width: 100% !important;
+                margin-bottom: 10px !important;
+                padding: 15px !important;
+                font-size: 16px !important;
+                box-sizing: border-box;
+            }
 
-    /* 4b. Make the delete button safe to tap without overlapping */
-    .delete-deck-btn {
-        width: 44px !important;
-        height: 44px !important;
-        padding: 0 !important;
-        margin: 0 !important;
-        top: 0 !important;
-        right: 0 !important;
-    }
+            .timer-btn {
+                padding: 8px 12px !important;
+                font-size: 13px !important;
+            }
 
-            /* 5. Adjust Text Sizes to prevent horizontal scrolling */
+            .delete-deck-btn {
+                width: 44px !important;
+                height: 44px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                top: 0 !important;
+                right: 0 !important;
+            }
+
             h1 {
                 font-size: 24px !important;
                 text-align: center;
@@ -404,7 +451,6 @@
                 font-size: 20px !important;
             }
 
-            /* 6. Ensure inputs and text areas fit */
             input[type="text"], textarea {
                 width: 100% !important;
                 box-sizing: border-box;
@@ -455,7 +501,26 @@
                 <div class="box-pill">Box 5 (Retired)<span id="box5-count">0</span></div>
             </div>
 
-            <h2 id="current-study-deck-title" style="text-align:center; font-size: 18px; margin-bottom: 10px;"></h2>
+            <!-- Pearson VUE Speed-Run Timer Bar -->
+            <div class="speed-timer-bar">
+                <div>
+                    <span class="timer-metric-label">CARD PACE (85s):</span>
+                    <span class="timer-metric-value" id="card-timer" style="color:#4ade80;">01:25</span>
+                </div>
+                <div>
+                    <span class="timer-metric-label">AVG:</span>
+                    <span class="timer-metric-value" id="avg-pace">--s</span>
+                    <span class="timer-metric-label" style="margin-left:8px;" id="session-clock-label">SESSION:</span>
+                    <span class="timer-metric-value" id="session-timer">00:00</span>
+                </div>
+                <div class="timer-actions">
+                    <button type="button" class="timer-btn timer-btn-sprint" id="sprint-mode-btn" onclick="startPearsonSprint()">⚡ 35-Card Sprint (50m)</button>
+                    <button type="button" class="timer-btn timer-btn-pause" id="timer-toggle-btn" onclick="toggleSpeedTimer()">Pause</button>
+                    <button type="button" class="timer-btn timer-btn-reset" onclick="resetSpeedSession()">Reset</button>
+                </div>
+            </div>
+
+            <h2 id="current-study-deck-title" style="text-align:center; font-size: 18px; margin-bottom: 6px;"></h2>
             <div id="progress-text" style="text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 10px;"></div>
 
             <div id="study-card-container">
@@ -486,8 +551,9 @@
                     <button class="btn btn-success" style="flex: 1;" onclick="handleAnswer(true)">🎉 Correct (Move Up)</button>
                 </div>
             </div>
-            <div id="empty-study-message" style="text-align: center; padding: 4px; display: none;">
+            <div id="empty-study-message" style="text-align: center; padding: 20px; display: none;">
                 <p style="font-size: 16px; font-weight: 600; color: var(--success);">🎉 All cards in this session cleared!</p>
+                <p id="sprint-summary-text" style="font-size: 14px; color: var(--text-muted); margin-top: 8px;"></p>
                 <button class="btn btn-primary" style="margin-top: 15px;" onclick="switchView('dashboard')">Back to Decks</button>
             </div>
         </div>
@@ -532,12 +598,23 @@
         let currentCardIndex = 0;
         let editingCardId = null;
 
+        // Pearson VUE Speed-Run Timer State (105 questions / 150 min = 85.7s per question)
+        const TARGET_SECONDS_PER_CARD = 85;
+        const SPRINT_CARD_COUNT = 35;
+        const SPRINT_TOTAL_SECONDS = 50 * 60; // 50 minutes (3,000s)
+        let cardSecondsLeft = TARGET_SECONDS_PER_CARD;
+        let sessionSecondsElapsed = 0;
+        let cardsCompletedThisSession = 0;
+        let timerPaused = false;
+        let isSprintMode = false;
+
         // Initialize App on Load
         window.onload = function() {
             loadFromLocalStorage();
             updateDeckSelectOptions();
             renderDashboard();
             updateGlobalCounter();
+            startSpeedTimerLoop();
         };
 
         function saveToLocalStorage() {
@@ -561,6 +638,130 @@
             } catch (e) {
                 appData = { decks: {}, cards: [] };
             }
+        }
+
+        /* ----- SPEED-RUN TIMER LOGIC ----- */
+        function formatTime(sec) {
+            const abs = Math.abs(sec);
+            const m = String(Math.floor(abs / 60)).padStart(2, '0');
+            const s = String(abs % 60).padStart(2, '0');
+            return (sec < 0 ? '-' : '') + `${m}:${s}`;
+        }
+
+        function updateTimerDisplay() {
+            const cardEl = document.getElementById('card-timer');
+            const sessionEl = document.getElementById('session-timer');
+            const avgEl = document.getElementById('avg-pace');
+            const labelEl = document.getElementById('session-clock-label');
+            if (!cardEl) return;
+
+            cardEl.textContent = formatTime(cardSecondsLeft);
+            if (cardSecondsLeft <= 10) {
+                cardEl.style.color = '#f87171'; // Red: flag & move on
+            } else if (cardSecondsLeft <= 30) {
+                cardEl.style.color = '#facc15'; // Yellow: wrap up lookup
+            } else {
+                cardEl.style.color = '#4ade80'; // Green: on pace
+            }
+
+            if (isSprintMode) {
+                const sprintRemaining = SPRINT_TOTAL_SECONDS - sessionSecondsElapsed;
+                labelEl.textContent = 'SPRINT LEFT:';
+                sessionEl.textContent = formatTime(sprintRemaining);
+                sessionEl.style.color = sprintRemaining <= 300 ? '#f87171' : '#c084fc';
+            } else {
+                labelEl.textContent = 'SESSION:';
+                sessionEl.textContent = formatTime(sessionSecondsElapsed);
+                sessionEl.style.color = '#f8fafc';
+            }
+
+            if (cardsCompletedThisSession > 0) {
+                const avg = Math.round(sessionSecondsElapsed / cardsCompletedThisSession);
+                avgEl.textContent = `${avg}s`;
+                avgEl.style.color = avg <= TARGET_SECONDS_PER_CARD ? '#4ade80' : '#f87171';
+            } else {
+                avgEl.textContent = '--s';
+                avgEl.style.color = '#f8fafc';
+            }
+        }
+
+        function startSpeedTimerLoop() {
+            setInterval(() => {
+                if (timerPaused) return;
+                const studyView = document.getElementById('view-study');
+                const cardContainer = document.getElementById('study-card-container');
+                if (!studyView || !studyView.classList.contains('active')) return;
+                if (!cardContainer || cardContainer.style.display === 'none') return;
+
+                cardSecondsLeft--;
+                sessionSecondsElapsed++;
+
+                if (isSprintMode && sessionSecondsElapsed >= SPRINT_TOTAL_SECONDS) {
+                    timerPaused = true;
+                    document.getElementById('timer-toggle-btn').textContent = 'Resume';
+                    alert("⏱️ 50-Minute Pearson VUE Sprint Time Expired! Review your average pace per card.");
+                }
+
+                updateTimerDisplay();
+            }, 1000);
+        }
+
+        function onCardShown() {
+            cardSecondsLeft = TARGET_SECONDS_PER_CARD;
+            updateTimerDisplay();
+        }
+
+        function onCardScored() {
+            cardsCompletedThisSession++;
+            updateTimerDisplay();
+        }
+
+        function toggleSpeedTimer() {
+            timerPaused = !timerPaused;
+            document.getElementById('timer-toggle-btn').textContent = timerPaused ? 'Resume' : 'Pause';
+        }
+
+        function resetSpeedSession() {
+            isSprintMode = false;
+            const sprintBtn = document.getElementById('sprint-mode-btn');
+            if (sprintBtn) {
+                sprintBtn.classList.remove('active-sprint');
+                sprintBtn.textContent = '⚡ 35-Card Sprint (50m)';
+            }
+            cardSecondsLeft = TARGET_SECONDS_PER_CARD;
+            sessionSecondsElapsed = 0;
+            cardsCompletedThisSession = 0;
+            timerPaused = false;
+            document.getElementById('timer-toggle-btn').textContent = 'Pause';
+            updateTimerDisplay();
+        }
+
+        function startPearsonSprint() {
+            if (!currentDeckId) return;
+            const deckCards = appData.cards.filter(c => c.deckId === currentDeckId);
+            if (deckCards.length === 0) return alert("This deck has no cards yet!");
+
+            // Shuffle deck and slice up to 35 cards for 50-minute Pearson pace simulation
+            const shuffled = [...deckCards].sort(() => Math.random() - 0.5);
+            currentStudySessionCards = shuffled.slice(0, SPRINT_CARD_COUNT);
+            currentCardIndex = 0;
+
+            isSprintMode = true;
+            cardSecondsLeft = TARGET_SECONDS_PER_CARD;
+            sessionSecondsElapsed = 0;
+            cardsCompletedThisSession = 0;
+            timerPaused = false;
+
+            const sprintBtn = document.getElementById('sprint-mode-btn');
+            sprintBtn.classList.add('active-sprint');
+            sprintBtn.textContent = '⚡ Sprint Active';
+            document.getElementById('timer-toggle-btn').textContent = 'Pause';
+            document.getElementById('current-study-deck-title').innerText =
+                `${appData.decks[currentDeckId].name} — ⚡ Pearson VUE Sprint (${currentStudySessionCards.length} Qs / 50m)`;
+
+            document.getElementById('study-card-container').style.display = 'block';
+            document.getElementById('empty-study-message').style.display = 'none';
+            showCard();
         }
 
         /* ----- JSON BACKUP & RESTORE LOGIC ----- */
@@ -594,7 +795,7 @@
                 } catch(err) {
                     alert("Error reading backup file. Make sure it is a valid .json file.");
                 }
-                event.target.value = ''; // Reset input
+                event.target.value = '';
             };
             reader.readAsText(file);
         }
@@ -897,6 +1098,7 @@
         function startStudySession(deckId) {
             currentDeckId = deckId;
             currentStudySessionCards = appData.cards.filter(c => c.deckId === deckId);
+            resetSpeedSession();
             
             document.getElementById('study-tab').disabled = false;
             document.getElementById('current-study-deck-title').innerText = appData.decks[deckId].name;
@@ -907,6 +1109,7 @@
                 document.getElementById('study-card-container').style.display = 'none';
                 document.getElementById('empty-study-message').style.display = 'block';
                 document.getElementById('empty-study-message').firstElementChild.innerText = "This deck is currently empty. Add cards first!";
+                document.getElementById('sprint-summary-text').innerText = "";
             } else {
                 currentStudySessionCards.sort((a, b) => a.box - b.box);
                 currentCardIndex = 0;
@@ -933,7 +1136,15 @@
             if (currentCardIndex >= currentStudySessionCards.length) {
                 document.getElementById('study-card-container').style.display = 'none';
                 document.getElementById('empty-study-message').style.display = 'block';
-                document.getElementById('empty-study-message').firstElementChild.innerText = "🎉 Review Session Complete!";
+                document.getElementById('empty-study-message').firstElementChild.innerText =
+                    isSprintMode ? "⚡ Pearson VUE Sprint Complete!" : "🎉 Review Session Complete!";
+
+                const avg = cardsCompletedThisSession > 0
+                    ? Math.round(sessionSecondsElapsed / cardsCompletedThisSession)
+                    : 0;
+                document.getElementById('sprint-summary-text').innerText =
+                    `Completed ${cardsCompletedThisSession} cards in ${formatTime(sessionSecondsElapsed)} (Avg: ${avg}s/card vs. 85s Pearson target).`;
+
                 updateBoxPillCounts();
                 return;
             }
@@ -960,6 +1171,8 @@
             } else {
                 document.getElementById('hint-toggle-btn').style.display = "none";
             }
+
+            onCardShown();
         }
 
         function flipCard() {
@@ -993,6 +1206,7 @@
                 updateBoxPillCounts();
             }
 
+            onCardScored();
             currentCardIndex++;
             showCard();
         }
